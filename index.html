@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>HEAVEN SCRIMS Tournament Registration</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+      color: white;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: rgba(0,0,0,0.7);
+      padding: 20px;
+      border-radius: 12px;
+      max-width: 400px;
+      margin: auto;
+    }
+
+    input {
+      width: 90%;
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 6px;
+      border: none;
+    }
+
+    button {
+      background: #00ffcc;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background: #00ccaa;
+    }
+
+    .admin-panel {
+      display: none;
+      margin-top: 30px;
+    }
+
+    img {
+      width: 80px;
+      border-radius: 8px;
+      margin-top: 10px;
+    }
+
+  </style>
+</head>
+
+<body>
+
+<h1>🔥 HEAVEN SCRIMS 🔥</h1>
+<h3>Tournament Registration</h3>
+
+<div class="container">
+
+  <input type="text" id="squadName" placeholder="Squad Name" required>
+  
+  <input type="text" id="player1" placeholder="Player 1 Name" required>
+  <input type="text" id="player2" placeholder="Player 2 Name" required>
+  <input type="text" id="player3" placeholder="Player 3 Name" required>
+  <input type="text" id="player4" placeholder="Player 4 Name" required>
+
+  <input type="file" id="logo" accept="image/*">
+  
+  <input type="number" id="whatsapp" placeholder="WhatsApp Number" required>
+
+  <button onclick="register()">Register Squad</button>
+
+</div>
+
+<br>
+<button onclick="adminLogin()">Admin Panel</button>
+
+<div class="admin-panel" id="adminPanel">
+  <h2>Registered Squads</h2>
+  <div id="data"></div>
+</div>
+
+<script>
+
+function register() {
+
+  let squad = {
+    squadName: document.getElementById("squadName").value,
+    players: [
+      document.getElementById("player1").value,
+      document.getElementById("player2").value,
+      document.getElementById("player3").value,
+      document.getElementById("player4").value
+    ],
+    whatsapp: document.getElementById("whatsapp").value,
+    logo: ""
+  };
+
+  let file = document.getElementById("logo").files[0];
+
+  if(file){
+    let reader = new FileReader();
+    reader.onload = function(){
+      squad.logo = reader.result;
+      saveData(squad);
+    }
+    reader.readAsDataURL(file);
+  } else {
+    saveData(squad);
+  }
+
+}
+
+function saveData(squad){
+  let data = JSON.parse(localStorage.getItem("tournamentData")) || [];
+  data.push(squad);
+  localStorage.setItem("tournamentData", JSON.stringify(data));
+  alert("Registration Successful 🔥");
+  location.reload();
+}
+
+function adminLogin(){
+  let password = prompt("Enter Admin Password:");
+  if(password === "admin123"){
+    document.getElementById("adminPanel").style.display = "block";
+    showData();
+  } else {
+    alert("Wrong Password ❌");
+  }
+}
+
+function showData(){
+  let data = JSON.parse(localStorage.getItem("tournamentData")) || [];
+  let output = "";
+
+  data.forEach((team, index) => {
+    output += `
+      <div style="background:#111;padding:10px;margin:10px;border-radius:8px;">
+        <h3>${team.squadName}</h3>
+        <p>${team.players.join("<br>")}</p>
+        <p>WhatsApp: ${team.whatsapp}</p>
+        ${team.logo ? `<img src="${team.logo}">` : ""}
+      </div>
+    `;
+  });
+
+  document.getElementById("data").innerHTML = output;
+}
+
+</script>
+
+</body>
+</html>
